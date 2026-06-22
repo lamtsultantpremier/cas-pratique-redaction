@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — Rédaction Administrative</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --navy: #1B3A5C;
+    --navy-light: #2A5080;
+    --gold: #C9933A;
+    --gold-light: #F0C060;
+    --cream: #F8F6F1;
+    --white: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #6B7280;
+    --correct: #1B5E40;
+    --correct-bg: #E8F5E9;
+    --border: #D4C9B0;
+    --shadow: 0 4px 20px rgba(27,58,92,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(201,147,58,0.15);
+    pointer-events: none;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -20px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(201,147,58,0.10);
+    pointer-events: none;
+  }
+
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header .subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 20px;
+  }
+
+  .header-meta {
+    display: inline-flex;
+    gap: 16px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-size: 13px;
+  }
+
+  .header-meta span { color: rgba(255,255,255,0.85); }
+  .header-meta strong { color: var(--gold-light); }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--navy-light);
+    height: 4px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(to right, var(--gold), var(--gold-light));
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Main content */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 16px 0;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--white);
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid rgba(212,201,176,0.4);
+  }
+
+  .question-header {
+    background: var(--navy);
+    padding: 18px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .question-number {
+    background: var(--gold);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 8px;
+    min-width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .question-text {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    color: var(--white);
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  /* Options */
+  .options-list {
+    padding: 20px 24px 0;
+    list-style: none;
+  }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: var(--cream);
+  }
+
+  .option-item:hover {
+    border-color: var(--navy-light);
+    background: #EEF3F8;
+    transform: translateX(3px);
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .option-text {
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.5;
+    padding-top: 4px;
+  }
+
+  /* Answer reveal */
+  .answer-section {
+    padding: 0 24px 22px;
+    margin-top: 4px;
+  }
+
+  .reveal-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 1.5px dashed var(--gold);
+    color: var(--gold);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.3px;
+  }
+
+  .reveal-btn:hover {
+    background: rgba(201,147,58,0.08);
+    border-style: solid;
+  }
+
+  .reveal-btn .icon {
+    font-size: 15px;
+    transition: transform 0.2s ease;
+  }
+
+  .reveal-btn.open .icon {
+    transform: rotate(180deg);
+  }
+
+  .answer-box {
+    display: none;
+    margin-top: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #A5D6A7;
+  }
+
+  .answer-box.visible {
+    display: block;
+    animation: slideDown 0.25s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .answer-correct {
+    background: var(--correct-bg);
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .answer-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .answer-content {}
+
+  .answer-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--correct);
+    margin-bottom: 4px;
+  }
+
+  .answer-text {
+    font-size: 14.5px;
+    color: var(--correct);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .answer-explanation {
+    background: #F1F8F3;
+    padding: 12px 18px;
+    border-top: 1px solid #C8E6C9;
+    font-size: 13.5px;
+    color: #2E5E3A;
+    line-height: 1.6;
+  }
+
+  .answer-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Score widget */
+  .score-widget {
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--white);
+    margin-top: 10px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .score-widget h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .score-widget p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .score-counter {
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin: 12px 0;
+    font-family: 'Source Serif 4', serif;
+  }
+
+  .score-counter span {
+    font-size: 22px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 32px 16px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer strong {
+    color: var(--navy);
+  }
+
+  @media (max-width: 480px) {
+    .question-header { padding: 14px 16px; }
+    .options-list { padding: 14px 16px 0; }
+    .answer-section { padding: 0 16px 18px; }
+    .question-text { font-size: 14.5px; }
+    .option-text { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">CPFAE-AGC · Programme FAB · Session 2026</div>
+  <h1>QCM — Rédaction Administrative</h1>
+  <p class="subtitle">Catégories A, B et C · Module de formation</p>
+  <div class="header-meta">
+    <span>📋 <strong>10</strong> questions</span>
+  </div>
+</div>
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="container">
+
+  <!-- Q1 -->
+  <div class="question-card" data-q="1">
+    <div class="question-header">
+      <div class="question-number">1</div>
+      <div class="question-text">Quelle affirmation est fausse ? L'écrit administratif doit être imprégné de la prudence d'autant qu'il :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">N'engage aucunement la responsabilité de toute l'Administration</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Garantie la continuité de l'action administrative</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Peut porter un préjudice grave et injustifié à un usager si le contenu est mal fondé</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 1)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-1">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">A — N'engage aucunement la responsabilité de toute l'Administration</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          Cette affirmation est fausse. L'écrit administratif doit être imprégné de prudence précisément parce qu'il engage la responsabilité de l'ensemble de l'Administration : toute faute, erreur ou négligence constatée peut lui être imputée par le public. Il assure en outre la continuité de l'action administrative et protège contre d'éventuels préjudices graves et injustifiés aux usagers.
+          <div><span class="answer-page">📄 Page 22 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" data-q="2">
+    <div class="question-header">
+      <div class="question-number">2</div>
+      <div class="question-text">Les initiales du rédacteur et de l'opérateur de saisie s'inscrivent :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">En haut et à gauche, au-dessus du timbre</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">En haut et à gauche de la page</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">En bas à gauche</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 2)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-2">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">A — En haut et à gauche, au-dessus du timbre</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          Les initiales du rédacteur et de l'opérateur de saisie sont les premières lettres écrites en majuscule de leurs noms, séparées par une barre oblique. Elles s'inscrivent <strong>en haut à gauche, au-dessus du timbre</strong>, et permettent au signataire d'identifier le rédacteur et l'agent de saisie du document.
+          <div><span class="answer-page">📄 Page 37 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" data-q="3">
+    <div class="question-header">
+      <div class="question-number">3</div>
+      <div class="question-text">L'appellation officielle et la devise de l'État est placée :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">En haut à gauche de la page</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">En haut et à droite de la page</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Au milieu de la page</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 3)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-3">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">B — En haut et à droite de la page</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          L'appellation officielle de l'État est écrite en majuscules, suivie en dessous de la devise nationale. En Côte d'Ivoire : « RÉPUBLIQUE DE CÔTE D'IVOIRE » puis « Union – Discipline – Travail ». Elle figure <strong>en haut à droite de la page</strong>, en face du timbre du service.
+          <div><span class="answer-page">📄 Page 38 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" data-q="4">
+    <div class="question-header">
+      <div class="question-number">4</div>
+      <div class="question-text">La lettre entre services peut encore être appelée :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">Note administrative</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Lettre administrative</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Lettre à forme personnel</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 4)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-4">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">B — Lettre administrative</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          La lettre entre services traite d'un besoin administratif et est échangée entre services administratifs d'un même État. Elle est également appelée <strong>lettre administrative</strong> ou lettre à forme administrative. Elle se présente sans formule d'appel et ne comporte pas de formule de politesse ; cependant, la formule « J'ai l'honneur » est au moins employée une fois.
+          <div><span class="answer-page">📄 Page 37 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" data-q="5">
+    <div class="question-header">
+      <div class="question-number">5</div>
+      <div class="question-text">Son but est de permettre au destinataire d'avoir d'un coup d'œil l'idée générale du contenu du courrier et de lui en faciliter le développement, la ventilation et le traitement. Il s'agit de :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">Le timbre du service</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">La suscription ou réclame</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">L'objet</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 5)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-5">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">C — L'objet</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          L'objet est la mention la plus brève possible de l'idée principale traitée dans le document. Il permet au destinataire d'avoir d'un coup d'œil l'idée générale du contenu et facilite la ventilation et le traitement. Le mot « Objet » est toujours écrit en gras et souligné. Il se place sous le numéro d'enregistrement.
+          <div><span class="answer-page">📄 Page 41 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" data-q="6">
+    <div class="question-header">
+      <div class="question-number">6</div>
+      <div class="question-text">Qu'est-ce que la rédaction administrative ?</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">L'ensemble des techniques et règles grammaticales de la langue française.</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Le moyen d'expression et de communication privilégié de l'Administration.</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Une manière générale d'écrire et d'exprimer sa pensée.</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 6)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-6">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">B — Le moyen d'expression et de communication privilégié de l'Administration</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          La rédaction administrative est considérée à juste titre comme le <strong>moyen d'expression et de communication privilégié de l'Administration</strong>. Elle regroupe l'ensemble des techniques de conception, de formulation et de présentation des documents administratifs. Elle obéit à des règles précises, un vocabulaire codifié et des formats rigoureux.
+          <div><span class="answer-page">📄 Pages 13–14 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" data-q="7">
+    <div class="question-header">
+      <div class="question-number">7</div>
+      <div class="question-text">La lettre à forme personnelle est :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">Un document d'instruction</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Un document d'information</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Un document de correspondance</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 7)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-7">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">C — Un document de correspondance</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          La lettre à forme personnelle appartient à la catégorie des <strong>documents de correspondance</strong> (Chapitre 4). Elle est adressée par un service administratif à un correspondant extérieur à l'Administration, ou entre autorités et subordonnés pour un motif personnel. Elle se distingue de la lettre entre services par sa formule d'appel et sa formule de politesse.
+          <div><span class="answer-page">📄 Pages 36 et 54 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" data-q="8">
+    <div class="question-header">
+      <div class="question-number">8</div>
+      <div class="question-text">La devise de l'État est inscrite :</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">En minuscule directement sous l'appellation de l'État</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">En majuscule directement sous l'appellation de l'état</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">En minuscule, juste à côté de l'appellation de l'état</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 8)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-8">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">A — En minuscule directement sous l'appellation de l'État</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          L'appellation officielle de l'État est écrite en majuscules (ex. : RÉPUBLIQUE DE CÔTE D'IVOIRE), puis la devise nationale est inscrite <strong>en minuscules directement en dessous</strong> (ex. : Union – Discipline – Travail). Ainsi l'appellation est en majuscules, mais la devise utilise les minuscules avec des initiales majuscules pour chaque mot.
+          <div><span class="answer-page">📄 Page 38 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card" data-q="9">
+    <div class="question-header">
+      <div class="question-number">9</div>
+      <div class="question-text">Quelle formule n'est pas consacrée du vocabulaire administratif ?</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">Les formules d'appel</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Les formules de courtoisie</div></li>
+      <li class="option-item"><div class="option-letter">C</div><div class="option-text">Les formules de prudence</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 9)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-9">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">C — Les formules de prudence</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          Le cours liste les formules consacrées du vocabulaire administratif comme suit : les formules d'introduction, les formules pour exprimer ses idées, les formules pour conclure, <strong>les formules d'appel</strong> et <strong>les formules de courtoisie et de politesse</strong>. Il n'existe pas de catégorie « formules de prudence » dans la nomenclature officielle. La prudence est un trait caractéristique du style administratif, pas une catégorie de formules.
+          <div><span class="answer-page">📄 Pages 28–33 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-card" data-q="10">
+    <div class="question-header">
+      <div class="question-number">10</div>
+      <div class="question-text">Les documents d'instruction ou d'injonction font partie des documents usuels de l'Administration ?</div>
+    </div>
+    <ul class="options-list">
+      <li class="option-item"><div class="option-letter">A</div><div class="option-text">Vrai</div></li>
+      <li class="option-item"><div class="option-letter">B</div><div class="option-text">Faux</div></li>
+    </ul>
+    <div class="answer-section">
+      <button class="reveal-btn" onclick="revealAnswer(this, 10)">
+        <span class="icon">▼</span> Voir la réponse
+      </button>
+      <div class="answer-box" id="ans-10">
+        <div class="answer-correct">
+          <div class="answer-icon">✅</div>
+          <div class="answer-content">
+            <div class="answer-label">Réponse correcte</div>
+            <div class="answer-text">A — Vrai</div>
+          </div>
+        </div>
+        <div class="answer-explanation">
+          <strong>Vrai.</strong> Le cours consacre un chapitre entier (Chapitre 7) aux documents d'instruction et d'injonction. Ces documents sont les instruments par lesquels l'autorité hiérarchique guide, oriente et encadre l'action de ses agents. Ils comprennent notamment la note de service, la circulaire, l'ordre (de mission, de paiement) et l'instruction. Ils ont en commun un caractère impératif et descendant.
+          <div><span class="answer-page">📄 Page 89 et pages 97–98 du cours</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Source : <strong>Cours de Rédaction Administrative — CPFAE-AGC, Programme FAB, Session 2026</strong></p>
+    <p style="margin-top:6px;">Catégories A, B et C · Groupe 14</p>
+  </div>
+
+</div>
+
+<script>
+  let revealed = 0;
+
+  function revealAnswer(btn, num) {
+    const box = document.getElementById('ans-' + num);
+    if (box.classList.contains('visible')) {
+      box.classList.remove('visible');
+      btn.classList.remove('open');
+      btn.innerHTML = '<span class="icon">▼</span> Voir la réponse';
+    } else {
+      box.classList.add('visible');
+      btn.classList.add('open');
+      btn.innerHTML = '<span class="icon">▼</span> Masquer la réponse';
+
+      // Count unique reveals
+      if (!btn.dataset.counted) {
+        btn.dataset.counted = '1';
+        revealed++;
+        document.getElementById('scoreDisplay').innerHTML =
+          revealed + ' <span>/ 10</span>';
+        // Update progress
+        document.getElementById('progressBar').style.width =
+          (revealed * 10) + '%';
+      }
+    }
+  }
+</script>
+</body>
+</html>
